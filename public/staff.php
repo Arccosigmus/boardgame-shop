@@ -6,6 +6,8 @@ require_once __DIR__ . '/../source/csrf.php';
 require_once __DIR__ . '/../source/flash.php';
 require_once __DIR__ . '/../source/auth.php';
 require_once __DIR__ . '/../source/ui_permissions.php';
+require_once __DIR__ . '/../source/hero_service.php';
+
 
 ensure_session();
 require_login($pdo);
@@ -118,6 +120,9 @@ if ($canManageCatalog) {
             'disabled' => (int)($pRow['disabled'] ?? 0),
         ];
     }
+
+    $heroStats = fetch_hero_stats($pdo);
+
 }
 
 $usersStats = [
@@ -272,6 +277,36 @@ if ($canManageUsers) {
                         </div>
                     </div>
                 </section>
+
+                <section class="panel-card panel-card--lg">
+                    <div class="panel-card__header">
+                        <div>
+                            <h2 class="panel-card__heading">Мини-странички главной (Hero-слайды)</h2>
+                            <p class="panel-card__lead">
+                                Управление слайдером на витрине: объявления акций, стандартный экран, кнопки и фоны (цвет, градиент, 16:9).
+                            </p>
+                        </div>
+                        <div class="panel-card__header-actions">
+                            <a href="hero_slides.php" class="btn btn-primary btn-sm">Управление слайдами</a>
+                        </div>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-card__value"><?= $heroStats['total'] ?></div>
+                            <div class="metric-card__label">Всего слайдов</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-card__value"><?= $heroStats['active'] ?></div>
+                            <div class="metric-card__label">Активных</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-card__value"><?= $heroStats['disabled'] ?></div>
+                            <div class="metric-card__label">Выключенных</div>
+                        </div>
+                    </div>
+                </section>
+
 
                 <section class="panel-card panel-card--lg">
                     <div class="panel-card__header">
