@@ -9,7 +9,9 @@ require_once __DIR__ . '/../source/ui_permissions.php';
 require_once __DIR__ . '/../source/image_upload.php';
 require_once __DIR__ . '/../source/catalog_service.php';
 require_once __DIR__ . '/../source/discount_service.php';
+require_once __DIR__ . '/../source/hero_service.php';
 
+$heroSlides = fetch_active_hero_slides($pdo);
 ensure_session();
 
 $filters = [
@@ -51,6 +53,7 @@ $hasActiveFilters = (
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Настольный клуб — магазин настольных игр</title>
     <link rel="stylesheet" href="style.css">
+    <script src="hero-slider.js" defer></script>
 </head>
 <body class="mode-lounge">
     <header class="topbar">
@@ -69,25 +72,84 @@ $hasActiveFilters = (
             <div class="container">
                 <?= render_flash_alert() ?>
 
-                <div class="hero-card">
-                    <div>
-                        <span class="hero-eyebrow">Вечерний клуб • Каталог игр</span>
-                        <h1>Настольные игры для вечеров без суеты</h1>
-                        <p>
-                            Подборка коробок для уютных партий вдвоём, вдумчивых стратегий и больших компаний.
-                            Проверенные остатки, честные характеристики и быстрый подбор под ваш стол.
-                        </p>
-                        <div class="hero-actions">
-                            <a href="#catalog" class="btn btn-primary">Перейти к каталогу</a>
-                            <?php if (can_edit_catalog($pdo)): ?>
-                                <a href="add.php" class="btn btn-ghost">Пополнить каталог</a>
-                            <?php else: ?>
-                                <a href="<?= is_logged_in($pdo) ? '#catalog' : 'register.php' ?>" class="btn btn-ghost">
-                                    <?= is_logged_in($pdo) ? 'Подобрать игру' : 'Присоединиться к клубу' ?>
-                                </a>
-                            <?php endif; ?>
-                        </div>
+                <?php $slideCount = count($heroSlides); ?>
+                <div class="hero-slider" data-hero-slider data-count="<?= $slideCount ?>">
+                    <div class="hero-track" data-hero-track>
+                        <?php if ($slideCount === 0): ?>
+                            <article class="hero-slide hero-slide--theme-light hero-slide--fallback">
+                                <div class="hero-slide__content">
+                                    <span class="hero-eyebrow">Вечерний клуб • Каталог игр</span>
+                                    <h1>Настольные игры для вечеров без суеты</h1>
+                                    <p>Подборка коробок для уютных партий вдвоём, вдумчивых стратегий и больших компаний.</p>
+                                    <div class="hero-actions">
+                                        <a href="#catalog" class="btn btn-primary">Перейти к каталогу</a>
+                                    </div>
+                                </div>
+                            </article>
+                        <?php else: ?>
+                            <?php foreach ($heroSlides as $index => $slide): ?>
+                                <?php
+                                $isFirst = ($index === 0);
+                                $themeClass = (($slide['text_theme'] ?? 'light') === 'dark') ? 'hero-slide--theme-dark' : 'hero-slide--theme-light';
+                                $bgClass = 'hero-slide--bg-' . (string)($slide['bg_type'] ?? 'color');
+                                ?>
+                                <article
+                                    class="hero-slide <?= e($themeClass) ?> <?= e($bgClass) ?>"
+                                    style="<?= hero_slide_style_attr($slide) ?>"
+                                >
+                                    <div class="hero-slide__content">
+                                        <?php if (!empty($slide['badge'])): ?>
+                                            <span class="hero-badge"><?= e((string)$slide['badge']) ?></span>
+                                        <?php endif; ?>
+                                        <?php if (!empty($slide['eyebrow'])): ?>
+                                            <span class="hero-eyebrow"><?= e((string)$slide['eyebrow']) ?></span>
+                                        <?php endif; ?>
+
+                                        <?php if ($isFirst): ?>
+                                            <h1><?= e((string)$slide['title']) ?></h1>
+                                        <?php else: ?>
+                                            <h2 class="hero-slide__title"><?= e((string)$slide['title']) ?></h2>
+                                        <?php endif; ?>
+
+                                        <?php if (!empty($slide['subtitle'])): ?>
+                                            <p><?= e((string)$slide['subtitle']) ?></p>
+                                        <?php endif; ?>
+
+                                        <div class="hero-actions">
+                                            <?php if (!empty($slide['btn_label']) && !empty($slide['btn_url'])): ?>
+                                                <a href="<?= e((string)$slide['btn_url']) ?>" class="btn btn-primary">
+                                                    <?= e((string)$slide['btn_label']) ?>
+                                                </a>
+                                            <?php endif; ?>
+                                            <?php if (!empty($slide['secondary_label']) && !empty($slide['secondary_url'])): ?>
+                                                <a href="<?= e((string)$slide['secondary_url']) ?>" class="btn btn-ghost">
+                                                    <?= e((string)$slide['secondary_label']) ?>
+                                                </a>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                </article>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </div>
+
+                    <?php if ($slideCount > 1): ?>
+                        <button type="button" class="hero-arrow hero-arrow--prev" aria-label="Предыдущая страница" data-hero-prev>←</button>
+                        <button type="button" class="hero-arrow hero-arrow--next" aria-label="Следующая страница" data-hero-next>→</button>
+
+                        <div class="hero-dots" role="tablist" aria-label="Страницы главного экрана">
+                            <?php for ($i = 0; $i < $slideCount; $i++): ?>
+                                <button
+                                    type="button"
+                                    class="hero-dot<?= $i === 0 ? ' is-active' : '' ?>"
+                                    aria-label="Страница <?= $i + 1 ?>"
+                                    aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"
+                                    data-hero-dot="<?= $i ?>"
+                                ></button>
+                            <?php endfor; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
 
                     <div class="hero-stats">
                         <div class="stat-box">
