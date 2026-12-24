@@ -20,7 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect_to('hero_slides.php');
 }
 
-verify_csrf_or_fail();
+csrf_verify(isset($_POST['csrf_token']) ? (string)$_POST['csrf_token'] : null);
+
 
 $action = (string)($_POST['action'] ?? '');
 $id = (int)($_POST['id'] ?? 0);

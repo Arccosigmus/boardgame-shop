@@ -364,13 +364,10 @@ function hero_slide_style_attr(array $slide): string
     $val = (string)($slide['bg_value'] ?? '#2b241f');
 
     if ($type === 'image') {
-        $url = game_image_url($val, '');
-        return '--hero-bg-image: url("' . e($url) . '");';
-    }
-
-    if ($type === 'gradient') {
-        return '--hero-bg-layer: ' . e($val) . ';';
+        $safePath = ltrim($val, '/');
+        return "--hero-bg-image: url('" . e($safePath) . "');";
     }
 
     return '--hero-bg-layer: ' . e($val) . ';';
 }
+

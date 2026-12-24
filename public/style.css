@@ -1716,13 +1716,38 @@ th {
     white-space: nowrap;
 }
 
+.hero-badge {
+    display: inline-block;
+    margin-right: 8px;
+    margin-bottom: 12px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: rgba(52, 168, 122, 0.18);
+    border: 1px solid rgba(52, 168, 122, 0.45);
+    color: #9EEAC9;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
 .hero-slider {
     position: relative;
     overflow: hidden;
-    border-radius: 20px;
-    aspect-ratio: 16 / 9;
-    min-height: 360px;
-    max-height: 540px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-emerald);
+    box-shadow: var(--shadow-card);
+    min-height: 270px;
+    max-height: 340px;
+}
+
+.hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+    width: 100%;
 }
 
 .hero-track {
@@ -1734,13 +1759,13 @@ th {
 .hero-slide {
     position: relative;
     flex: 0 0 100%;
-    height: 100%;
+    min-height: 290px;
     display: flex;
     align-items: center;
-    padding: clamp(24px, 5vw, 56px);
-    background: var(--hero-bg-layer, #2b241f);
+    background: var(--hero-bg-layer, var(--bg-emerald));
     background-size: cover;
     background-position: center;
+    padding: 32px clamp(24px, 5vw, 72px);
 }
 
 .hero-slide--bg-image::before,
@@ -1766,8 +1791,34 @@ th {
     max-width: 640px;
 }
 
-.hero-slide--theme-light { color: #f8f3eb; }
-.hero-slide--theme-dark  { color: #201914; }
+.hero-slide--theme-light {
+    color: var(--text-primary);
+}
+
+.hero-slide--theme-light p {
+    color: var(--text-secondary);
+    max-width: 54ch;
+    margin-bottom: 20px;
+}
+
+.hero-slide--theme-dark {
+    color: #1B1714;
+}
+
+.hero-slide--theme-dark p {
+    color: rgba(27, 23, 20, 0.82);
+    max-width: 54ch;
+    margin-bottom: 20px;
+}
+.hero-slide__title,
+.hero-slide h1 {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.6vw, 40px);
+    line-height: 1.18;
+    font-weight: 400;
+    margin-bottom: 12px;
+    max-width: 20ch;
+}
 
 .hero-arrow {
     position: absolute;
